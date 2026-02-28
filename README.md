@@ -1,98 +1,118 @@
 # Java POM Agent 🚀
 
-**Java POM Agent** is an intelligent, AI-powered assistant designed to automate the painful process of upgrading Spring Boot applications. It manages the entire lifecycle of a dependency upgrade—from cloning repository to creating a Pull Request—with a human-in-the-loop workflow.
+**Java POM Agent** is an intelligent, AI-powered developer tool designed to automate the traditionally painful process of upgrading Spring Boot applications and managing dependencies. It handles the entire lifecycle of a dependency upgrade—from cloning a repository and resolving build issues utilizing AI, to creating clean, workable Pull Requests.
 
 ## 🌟 Key Features
 
-*   ** automated Dependency Upgrades**: Analyzes your `pom.xml` and upgrades Spring Boot parent version and dependencies to the latest stable releases.
-*   **🧠 AI-Powered Auto-Fix**: If the build fails after an upgrade, the agent uses GenAI (OpenAI) to analyze build logs, identify errors, and apply code fixes automatically.
-*   **🛡️ Vulnerability Remediation**: Proactively attempts to fix known vulnerabilities by updating dependencies.
-*   **📍 Context-Aware RAG**: Uses Retrieval-Augmented Generation (RAG) to understand your specific project context (Java files, configs) for better decision making.
-*   **✅ Human-in-the-Loop**: pauses after verification to let you review the status before touching your Git repository.
-*   **📦 GitHub Integration**: Automatically creates a new branch and opens a comprehensive Pull Request.
+*   **Automated Dependency Upgrades**: Analyzes your `pom.xml` and seamlessly upgrades the Spring Boot parent version and other associated managed dependencies to their latest stable releases.
+*   **🧠 AI-Powered Auto-Fix Mechanism**: If the build fails after an upgrade, the agent employs GenAI (OpenAI) to analyze Maven build logs, understand compilation errors, and generate / apply source code fixes automatically.
+*   **📍 Context-Aware RAG (Retrieval-Augmented Generation)**: Leverages a local Vector Store to index your project's Java files and configs. This ensures the AI understands your particular project structure, applying accurate patches instead of generic guesses.
+*   **✅ Human-in-the-Loop Workflow**: Never commits blindly. The system pauses after successful verification to let you review the generated changes before pushing anything back to your repository.
+*   **📦 Seamless GitHub Integration**: Automatically creates a new branch, commits the applied diffs, and opens a comprehensive Pull Request with detailed descriptions directly on your GitHub repository.
+*   **🔑 Secure Credential Usage**: GitHub credentials can be passed dynamically per-job from the user interface, meaning you don't need to hardcode tokens globally if you want to support multi-user operations securely.
 
 ---
 
-## 🛠️ How It Works (Step-by-Step)
+## 🛠️ How It Works (The 6-Step Workflow)
 
-The agent follows a rigorous 6-step workflow to ensure quality upgrades:
+The agent follows a rigorous, event-driven pattern to ensure reliable upgrades:
 
 1.  **Clone & Index** 📥
-    *   You provide a GitHub URL.
-    *   The agent clones the repository to a secure local sandbox.
-    *   It indexes your code into a local Vector Store (RAG) to understand your project structure.
+    *   You supply a GitHub Repository URL and a GitHub PAT (Personal Access Token) through the UI.
+    *   The agent clones the repository to a secure local staging folder.
+    *   It indexes your code into an in-memory Vector Store (RAG) to understand the project structure.
 
-2.  **Maven Analysis** 🔍
-    *   It scans your `pom.xml`.
-    *   Updates the Spring Boot Parent version (e.g., to `3.2.5`).
-    *   Updates managed dependencies to their latest releases.
+2.  **Maven Analysis & Upgrade** 🔍
+    *   The system parses your `pom.xml`.
+    *   Updates the Spring Boot Parent version to your designated target (e.g., `3.2.5`).
+    *   Aligns subsequent managed dependencies to their latest stable versions.
 
-3.  **Build & Verification** 🏗️
-    *   It runs `mvn clean install -DskipTests` to verify compilation.
-    *   **Auto-Fix Loop**: If the build fails:
-        1.  The agent captures the error log.
-        2.  It sends the log + relevant file context to the AI Model.
-        3.  The AI generates a patch.
-        4.  The agent applies the patch and retries the build (up to 3 times).
+3.  **Build & Verification Loop** 🏗️
+    *   The agent runs `mvn clean install -DskipTests` via Maven Invoker.
+    *   **Auto-Fix Iteration**: If the build fails:
+        1.  Captures the raw Maven error log.
+        2.  Sends the log + file context (retrieved via RAG) to the OpenAI LLM.
+        3.  The model generates patches required (e.g., replacing deprecated annotations, fixing changed method signatures).
+        4.  Applies the patch and retries the build automatically—looping up to 3 times to tackle cascading errors.
 
 4.  **Status Reporting** 📊
-    *   The UI displays real-time logs of the process.
-    *   Once the build passes, the project enters a **"READY_FOR_PR"** state.
+    *   Real-time logs are piped directly to the React Dashboard.
+    *   Once the build completes and passes, the run transitions to `READY_FOR_PR`.
 
-5.  **Manual Approval** 👮
-    *   The agent pauses and waits for your confirmation.
-    *   You click the **"Accept & Create PR"** button in the UI.
+5.  **Manual Approval (Human-in-the-Loop)** 👮‍♀️
+    *   The system waits for your final confirmation via the Web Dashboard.
+    *   You click **"Create PR"** upon reviewing the terminal output.
 
-6.  **Pull Request** 🚀
-    *   The agent pushes the changes to a new branch (e.g., `update-dependencies-<timestamp>`).
-    *   It calls the GitHub API to open a Pull Request with a detailed summary of changes.
+6.  **Pull Request Publishing** 🚀
+    *   The agent checks out a new branch (`agent-update-<timestamp>`).
+    *   Pushes local files and calls the GitHub API to open a Pull Request explaining what was migrated and what auto-fixes were generated by the AI block.
 
 ---
 
-## 🚦 Getting Started
+## 🚦 Getting Started for Local Development
 
-### Prerequisites
+### ✅ Prerequisites
 
-*   **Java 17+** installed.
-*   **Maven 3.8+** installed.
-*   **Node.js 18+** (for Frontend).
-*   **OpenAI API Key** (for AI features).
-*   **GitHub Personal Access Token** (for creating PRs).
+Before running the application locally, ensure you have the following installed:
+*   **Java 17+**
+*   **Maven 3.8+**
+*   **Node.js 18+** & npm (for Frontend)
+*   **OpenAI API Key** (Provides the intelligence for Auto-Fixes)
+*   **GitHub Personal Access Token** (Optional, used by CLI / Default setup, though can be inputted via UI).
 
-### Installation & Run
+### 🛠️ Installation & Setup
 
-1.  **Clone this repository**:
+1.  **Clone the Repository**:
     ```bash
-    git clone https://github.com/virendra/java-pom-agent.git
+    git clone https://github.com/virendra9336/java-pom-agent.git
     cd java-pom-agent
     ```
 
-2.  **Set Environment Variables**:
-    You need to export your keys for the agent to function.
+2.  **Environment Configuration**:
+    Create a `.env` file in the root directory and populate your API keys (these will be sourced by the startup script). You can also provide the GitHub token in the UI frontend directly for cloning.
+
     ```bash
-    export OPENAI_API_KEY=sk-proj-your-openai-key
-    export GITHUB_TOKEN=ghp_your-github-token-with-repo-scope
+    echo "OPENAI_API_KEY=sk-proj-your-openai-api-key" > .env
     ```
 
-3.  **Start the Application**:
-    We provide a helper script to start both Backend (Spring Boot) and Frontend (React).
+    Alternatively, you can export them directly in your shell:
     ```bash
+    export OPENAI_API_KEY="sk-proj-..."
+    ```
+
+3.  **Run the Application locally**:
+    A convenient Bash script `start-dev.sh` is provided in the root repository to spin up both the Java Spring Boot Backend and the React Frontend simultaneously.
+
+    ```bash
+    chmod +x start-dev.sh
     ./start-dev.sh
     ```
-    *   Backend runs on: `http://localhost:8081`
-    *   Frontend runs on: `http://localhost:5173`
+
+    **What this does**:
+    *   Starts the Spring Boot Backend on **`http://localhost:8081`**
+    *   Starts the Vite + React Frontend on **`http://localhost:5173`**
 
 4.  **Access the Dashboard**:
-    Open your browser to [http://localhost:5173](http://localhost:5173).
+    Open your browser and navigate to [http://localhost:5173](http://localhost:5173). You can submit a project URL + Token directly and observe the tool working through the upgrade steps.
 
 ---
 
 ## 🏗️ Technology Stack
 
-*   **Backend**: Spring Boot 3.2.5, Spring AI, Spring Data JPA, H2 Database, JGit, Maven Invoker.
-*   **Frontend**: React, Vite, React Bootstrap, Axios, Lucide Icons.
-*   **AI/LLM**: OpenAI GPT-4o (via Spring AI).
-*   **Vector Querying**: SimpleVectorStore (In-memory RAG).
+*   **Backend**: 
+    *   Java 17, Spring Boot 3.2.x 
+    *   Spring AI (LLM Integration)
+    *   Spring Data JPA (Task queueing & Status retention)
+    *   H2 Database (In-Memory persistence)
+    *   JGit (Native Git integration)
+    *   Maven Shared Invoker (Executing build commands programmatically)
+*   **Frontend**: 
+    *   React 18, Vite
+    *   Tailwind CSS (Styling)
+    *   Lucide React (Icons)
+*   **AI / Embeddings**: 
+    *   GPT-4o / GPT-4 Turbo (via Spring AI configuration)
+    *   SimpleVectorStore (In-memory retrieval operations)
 
 ---
 
